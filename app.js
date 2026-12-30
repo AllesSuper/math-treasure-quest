@@ -3733,6 +3733,7 @@ function startApp() {
         event.preventDefault();
         handleKey("del");
       } else if (event.key === "Enter") {
+        if (event.target instanceof HTMLButtonElement) return;
         event.preventDefault();
         checkAnswer();
       } else if (event.key === "Escape") {
