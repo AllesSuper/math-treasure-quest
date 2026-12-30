@@ -423,6 +423,10 @@ const server = http.createServer((request, response) => {
       .locator("#choices .choice")
       .filter({ hasText: new RegExp("^" + transitionQ.answer + "$") })
       .press("Enter");
+    check(
+      (await page.locator("#game-streak").textContent()) === "1",
+      "Enter activates the focused answer exactly once",
+    );
     await quit();
     await page.clock.runFor(1000);
     check(

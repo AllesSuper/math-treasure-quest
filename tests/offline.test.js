@@ -21,12 +21,18 @@ const vm = require("node:vm");
     },
     put: async (request, response) => stores.set(request.url, response),
   };
-  let deleted;
+  const oldCaches = ["mathe-schatzreise-v4", "mathe-schatzreise-v5"];
+  const cacheNames = new Set(oldCaches);
+  const deleted = [];
   const caches = {
-    open: async () => cache,
-    keys: async () => ["mathe-schatzreise-v4", "mathe-schatzreise-v5"],
+    open: async (key) => {
+      cacheNames.add(key);
+      return cache;
+    },
+    keys: async () => [...cacheNames],
     delete: async (key) => {
-      deleted = key;
+      deleted.push(key);
+      return cacheNames.delete(key);
     },
     match: async (request) =>
       stores.get(typeof request === "string" ? request : request.url),
@@ -71,13 +77,16 @@ const vm = require("node:vm");
   });
   await pending;
   assert.equal(stores.size, 9);
+  const [installed] = [...cacheNames].filter((key) => !oldCaches.includes(key));
+  assert.ok(installed, "install opens a new cache");
   events.activate({
     waitUntil: (promise) => {
       pending = promise;
     },
   });
   await pending;
-  assert.equal(deleted, "mathe-schatzreise-v4");
+  assert.deepEqual(deleted.sort(), oldCaches);
+  assert.deepEqual([...cacheNames], [installed]);
   assert.ok(claimed);
   let response;
   const request = {
